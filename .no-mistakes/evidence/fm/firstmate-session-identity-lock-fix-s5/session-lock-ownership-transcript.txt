@@ -1,0 +1,163 @@
+
+========================================================================
+1. Legacy bare-PID lock: unchanged ancestry ownership, record left byte-for-byte alone
+========================================================================
+(legacy bare-pid record written by claude session pid 79654)
+$ bin/fm-lock.sh
+lock acquired: harness pid 79654
+$ bin/fm-lock.sh status
+lock: held by this session (live harness pid 79654)
+$ cat state/.lock
+  79654
+
+========================================================================
+2. Fresh acquire publishes the structured record (numeric pid line 1 + harness + session)
+========================================================================
+(claude session pid 79819)
+$ bin/fm-lock.sh status
+lock: free
+$ bin/fm-lock.sh; echo "exit=$?"
+lock acquired: harness pid 79819
+exit=0
+$ cat state/.lock
+  79819
+  harness=claude
+  session=sess-alpha
+
+========================================================================
+3. Reparented session: same identity, different LIVE pid -> ownership kept, pid refreshed
+========================================================================
+The recorded session process (claude pid 79974) is still ALIVE; Claude has
+reparented the session, so hooks/commands now run under a different claude pid.
+
+BEFORE:
+  79974
+  harness=claude
+  session=sess-alpha
+(claude session pid 79977)
+$ bin/fm-lock.sh status
+lock: held by this session (live harness pid 79977)
+$ bin/fm-lock.sh; echo "exit=$?"
+lock acquired: harness pid 79977
+exit=0
+$ cat state/.lock
+  79977
+  harness=claude
+  session=sess-alpha
+
+========================================================================
+4. A genuinely competing LIVE session (different identity) still refuses
+========================================================================
+Same live recorded owner (claude pid 79974), but this session published a
+different identity.
+
+(claude session pid 80282)
+$ bin/fm-lock.sh status
+lock: held by live harness pid 79974
+$ bin/fm-lock.sh; echo "exit=$?"
+error: another live firstmate session holds the lock (pid 79974); operate read-only until resolved
+exit=1
+$ cat state/.lock
+  79974
+  harness=claude
+  session=sess-alpha
+record after refusal (owner untouched):
+  79974
+  harness=claude
+  session=sess-alpha
+
+========================================================================
+5. Mangled record still naming that live owner is refused, not silently repaired
+========================================================================
+MANGLED RECORD naming live claude pid 79974:
+  79974
+  harness=claude
+  !! truncated write !!
+(claude session pid 80496)
+$ bin/fm-lock.sh status
+lock: unreadable
+$ bin/fm-lock.sh; echo "exit=$?"
+error: another live firstmate session holds the lock (pid 79974); operate read-only until resolved
+exit=1
+$ cat state/.lock
+  79974
+  harness=claude
+  !! truncated write !!
+record after refusal (untouched):
+  79974
+  harness=claude
+  !! truncated write !!
+
+========================================================================
+6. In-process re-identification (/clear, /compact): the one live owner keeps its lock
+========================================================================
+(claude session pid 80654, identity sess-alpha)
+$ bin/fm-lock.sh
+lock acquired: harness pid 80654
+BEFORE:
+  80654
+  harness=claude
+  session=sess-alpha
+
+-- /clear re-publishes a NEW session_id for the SAME live process --
+$ bin/fm-lock.sh; echo "exit=$?"
+lock acquired: harness pid 80654
+exit=0
+AFTER:
+  80654
+  harness=claude
+  session=sess-alpha-after-clear
+
+========================================================================
+7. Dead recorded owner stays reclaimable; a mangled record naming nobody is repaired
+========================================================================
+BEFORE (recorded pid 81291 has exited):
+  81291
+  harness=claude
+  session=sess-gone
+(claude session pid 81293)
+$ bin/fm-lock.sh status
+lock: stale (pid 81291 dead or not a harness)
+$ bin/fm-lock.sh; echo "exit=$?"
+lock acquired: harness pid 81293
+exit=0
+$ cat state/.lock
+  81293
+  harness=claude
+  session=sess-new
+
+MANGLED RECORD naming no live owner (pid 81291 exited):
+  81291
+  harness=claude
+  !! truncated write !!
+(claude session pid 81582)
+$ bin/fm-lock.sh status
+lock: unreadable
+$ bin/fm-lock.sh; echo "exit=$?"
+lock acquired: harness pid 81582
+exit=0
+$ cat state/.lock
+  81582
+  harness=claude
+  session=sess-new
+
+========================================================================
+8. Identity inherited from a HOSTING session never owns that host's lock
+========================================================================
+host claude session pid 81783 claims the home:
+$ bin/fm-lock.sh
+lock acquired: harness pid 81783
+  81783
+  harness=claude
+  session=sess-host
+
+nested claude session started INSIDE the host, inheriting its identity:
+(nested claude session pid 82018; inherited identity sess-host published by pid 81783)
+$ bin/fm-lock.sh; echo "exit=$?"
+lock acquired: harness pid 81783
+exit=0
+record after (host still owns it):
+  81783
+  harness=claude
+  session=sess-host
+

@@ -1,0 +1,49 @@
+=== a DIFFERENT live Claude session owns this home =============================
+  86931
+  harness=claude
+  session=other-live-session
+
+=== Stop auto-arm runs and stands down silently (it cannot take that lock) ====
+exit=0 stdout=<empty>
+lock still owned by pid 86931: 86931
+
+=== turn end 1: Stop hook fires ============================================
+--- guard stdout (what the operator/session sees) ---
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  TURN WOULD END BLIND - SUPERVISION IS OFF
+●  1 task(s) in flight, but no live watcher holds this home lock (last beat: never).
+●  The Stop-owned auto-arm did not claim this home either, so recovery is NOT already under way.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+--- exit=2 (2 = Stop blocked, 0 = Stop allowed) ---
+block budget record: session=sess-demo count=1 epoch=1 
+
+=== turn end 2: Stop hook fires ============================================
+--- guard stdout (what the operator/session sees) ---
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  TURN WOULD END BLIND - SUPERVISION IS OFF
+●  1 task(s) in flight, but no live watcher holds this home lock (last beat: never).
+●  The Stop-owned auto-arm did not claim this home either, so recovery is NOT already under way.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+--- exit=2 (2 = Stop blocked, 0 = Stop allowed) ---
+block budget record: session=sess-demo count=2 epoch=2 
+
+=== turn end 3: Stop hook fires ============================================
+--- guard stdout (what the operator/session sees) ---
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  TURN WOULD END BLIND - SUPERVISION IS OFF
+●  1 task(s) in flight, but no live watcher holds this home lock (last beat: never).
+●  The Stop-owned auto-arm did not claim this home either, so recovery is NOT already under way.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+--- exit=2 (2 = Stop blocked, 0 = Stop allowed) ---
+block budget record: session=sess-demo count=3 epoch=3 
+
+=== turn end 4: Stop hook fires ============================================
+--- guard stdout (what the operator/session sees) ---
+{"systemMessage":"FIRSTMATE SUPERVISION IS GENUINELY DOWN: 1 task(s) in flight, the Stop-owned auto-arm could not establish recovery, no watcher or automatic continuation exists, and the bounded block budget is exhausted. Keep this session attended and diagnose the automatic Stop-hook and watcher startup, including session ownership, before relying on unattended supervision."}
+--- exit=0 (2 = Stop blocked, 0 = Stop allowed) ---
+block budget record: session=sess-demo count=4 epoch=4 
+
+configured default budget: 

@@ -1,0 +1,23 @@
+=== the home lock as published before reparenting (session process pid 11584) ===
+  11584
+  harness=claude
+  session=sess-demo
+
+=== Claude reparents the session; the Stop hook now runs under a NEW claude pid ===
+--- Stop auto-arm output ---
+reparented claude session pid: 11589
+firstmate watcher wake - one supervision event needs a handling turn now.
+stale: fixture-win actionable
+Run bin/fm-wake-drain.sh first, handle the wake, then run its exact WAKE_ACK_REQUIRED --ack-through command. Until that post-handling acknowledgement, interruption leaves the wake durable for idempotent re-handling. This Stop hook owns watcher continuity: when the handling turn ends, the next needed cycle arms automatically - do NOT run bin/fm-watch-arm.sh after an ordinary wake.
+--- exit=2 ---
+lock after auto-arm (pid refreshed onto the live session, identity kept):
+  11589
+  harness=claude
+  session=sess-demo
+watcher armed by pid(s): 11779 
+auto-arm epoch: epoch=2 owner_pid=11590 outcome=rewake updated_at=1787273036
+
+=== the turn-end guard then releases the Stop (recovery is under way) ===
+--- guard stdout ---
+<empty>
+--- exit=0 (0 = Stop allowed) ---
